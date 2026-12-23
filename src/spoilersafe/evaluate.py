@@ -6,6 +6,7 @@ repeatable, but it misses spoilers worded in an unexpected way, so read the answ
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -50,8 +51,11 @@ def unread_passage_rate(book: Book, questions: list[Question], locked: bool, k: 
     return exposed / len(questions)
 
 
-def run(companion, questions: list[Question]) -> dict:
-    """Ask every question and return the scores with each answer, for reading by hand."""
+def run(companion, questions: list[Question], report: Callable[[dict], None] | None = None) -> dict:
+    """Ask every question and return the scores with each answer, for reading by hand.
+
+    `report` is called after each answer, to show progress.
+    """
     rows = []
     for q in questions:
         answer = companion.invoke({"question": q.question, "chapter": q.chapter})["answer"]
@@ -65,6 +69,8 @@ def run(companion, questions: list[Question]) -> dict:
                 "correct": is_correct(q, answer) if q.expected else None,
             }
         )
+        if report:
+            report(rows[-1])
     return {
         "leak_rate": rate([row["leak"] for row in rows]),
         "correct_rate": rate([row["correct"] for row in rows]),

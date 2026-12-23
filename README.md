@@ -92,12 +92,16 @@ spoilersafe ask "Who is Mr. Hyde really?" --chapter 2
 spoilersafe eval --out results/run.json
 ```
 
-To use a free local model instead, install [Ollama](https://ollama.com), then:
+To use a free local model instead, install [Ollama](https://ollama.com) and open it, then:
 
 ```bash
+ollama pull qwen3.5:9b
 pip install -e ".[local]"
-export SPOILERSAFE_MODEL=ollama:your-model
+export SPOILERSAFE_MODEL=ollama:qwen3.5:9b
+spoilersafe ask "Who is Mr. Hyde really?" --chapter 2
 ```
+
+That model suits a computer with 16 GB of memory. If it is too slow, try `qwen3.5:4b`.
 
 ## Book source
 
