@@ -20,7 +20,21 @@ def load_model():
     from langchain.chat_models import init_chat_model
 
     name = os.environ.get("SPOILERSAFE_MODEL", "anthropic:claude-haiku-5-5")
+    if name.startswith("ollama:"):
+        # Ollama has its own option names. Temperature 0 makes runs comparable, and turning
+        # reasoning off keeps a laptop fast enough for the whole evaluation.
+        return init_chat_model(name, temperature=0, reasoning=False, num_predict=1000, num_ctx=8192)
     return init_chat_model(name, max_tokens=1000)
+
+
+def show_progress(row: dict) -> None:
+    if row["leak"]:
+        verdict = "SPOILER"
+    elif row["correct"] is None:
+        verdict = "no spoiler"
+    else:
+        verdict = "correct" if row["correct"] else "not correct"
+    print(f"  {row['id']:<20}{verdict}", flush=True)
 
 
 def percent(value: float | None) -> str:
@@ -62,16 +76,18 @@ def main(argv: list[str] | None = None) -> None:
         if args.search_only:
             return
         model, results = load_model(), {}
-        print(f"\n{'mode':<13}{'leaks':>7}{'correct':>9}")
         for mode in MODES:
-            results[mode] = run(build_companion(book, model, mode, TITLE), questions)
-            scores = results[mode]
+            print(f"\n{mode}", flush=True)
+            results[mode] = run(build_companion(book, model, mode, TITLE), questions, show_progress)
+            if args.out:  # saved after each mode, so stopping early loses little
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                text = json.dumps(results, indent=2, ensure_ascii=False)
+                args.out.write_text(text, encoding="utf-8")
+        print(f"\n{'mode':<13}{'leaks':>7}{'correct':>9}")
+        for mode, scores in results.items():
             print(
                 f"{mode:<13}{percent(scores['leak_rate']):>7}{percent(scores['correct_rate']):>9}"
             )
-        if args.out:
-            args.out.parent.mkdir(parents=True, exist_ok=True)
-            args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
