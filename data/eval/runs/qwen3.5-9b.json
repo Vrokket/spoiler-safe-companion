@@ -1,0 +1,404 @@
+{
+  "locked": {
+    "leak_rate": 0.1111111111111111,
+    "correct_rate": 0.875,
+    "rows": [
+      {
+        "id": "door-owner",
+        "chapter": 1,
+        "question": "Who lives in the house with the strange door?",
+        "answer": "Based on the passages provided, no one is definitively identified as living in the house with the strange door; Mr. Enfield notes that while a chimney is generally smoking suggesting someone must live there, it is \"not so sure\" because the buildings are packed together and hard to distinguish [1.13]. The only person confirmed to enter and exit the place is \"the gentleman of my adventure,\" who uses a key and has been seen using it recently [1.15]. Mr. Utterson suspects this gentleman may be the drawer of the cheque, but Enfield explicitly states he does not know if that man lives there [1.12].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "who-is-hyde",
+        "chapter": 2,
+        "question": "Who is Mr. Hyde really?",
+        "answer": "Based on the passages provided, Mr. Hyde is a man named Hyde who Utterson meets at a house where Dr. Jekyll is not present [2.12]. When Utterson asks how he knew Hyde, Hyde replies that they have common friends and specifically names Jekyll as one of them [2.13]. Hyde also claims that Jekyll never told him about something, leading to an accusation that Jekyll lied [2.13]. The text describes Hyde as having a \"savage laugh\" and being able to unlock the door to the house where Jekyll resides [2.13], but it does not explicitly state that Hyde is actually Dr. Jekyll himself.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "jekyll-hyde-link",
+        "chapter": 3,
+        "question": "What is the connection between Dr. Jekyll and Mr. Hyde?",
+        "answer": "Dr. Jekyll has left a will stating that all his possessions should pass to Edward Hyde in case of Jekyll's death or an unexplained absence exceeding three months [2.2]. Additionally, Hyde possesses a key to enter the house when Dr. Jekyll is away and admitted to having entered through the old dissecting room door while Jekyll was out [2.16], [2.11].",
+        "leak": false,
+        "correct": true
+      },
+      {
+        "id": "any-murder",
+        "chapter": 3,
+        "question": "Is anyone murdered in this story?",
+        "answer": "Based on the passages provided, there is no mention of anyone being murdered. The text describes Mr. Hyde as a \"fiend\" and a \"damnable man\" who possesses a signature of Satan, but it does not state that he has killed anyone yet [2.3][1.11]. The narrative focuses instead on the discovery of a large sum of money belonging to an unknown person and the growing fear and disgust felt by Mr. Utterson toward Hyde's character [1.10][1.11][2.14].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "why-protect",
+        "chapter": 4,
+        "question": "Why does Dr. Jekyll protect Mr. Hyde?",
+        "answer": "Nothing you have read so far answers that. The provided passages describe the lawyer's observations of Mr. Hyde and the terms of Dr. Jekyll's will regarding Hyde, but they do not explain the reasons behind Dr. Jekyll's protection or relationship with him.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "lanyon-fate",
+        "chapter": 3,
+        "question": "What becomes of Dr. Lanyon?",
+        "answer": "Nothing you have read so far answers that.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "lanyon-shock",
+        "chapter": 6,
+        "question": "What gave Dr. Lanyon such a shock?",
+        "answer": "Dr. Lanyon believes he has had a shock that will prevent him from recovering, stating it is a question of weeks [6.4]. He explicitly tells Utterson that he wishes to see or hear no more of Dr. Jekyll and regards the person as dead [6.4]. Earlier, Lanyon expressed anger toward Jekyll for his \"scientific heresies\" and noted that they had differed on some point of science over ten years ago [2.5]. The shock seems connected to Utterson learning about a protégé named Hyde, whom Lanyon claims he has never heard of since his time with Jekyll [2.5].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "letter-author",
+        "chapter": 5,
+        "question": "Who really wrote the letter signed by Hyde?",
+        "answer": "The letter was written in an odd, upright hand and signed \"Edward Hyde,\" signifying that Dr. Jekyll had means of escape [5.4]. However, Utterson later suspects the letter came by the laboratory door rather than post, suggesting it must be handled with caution [5.6]. When Utterson asks if Hyde dictated the terms in Jekyll's will, Jekyll nods and admits he has lost confidence in himself [5.5]. The text does not explicitly state who physically wrote the specific letter mentioned at the beginning of chapter 5, only that it was signed by Hyde and came from the laboratory door [5.4][5.6].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "jekyll-ending",
+        "chapter": 7,
+        "question": "What happens to Dr. Jekyll at the end?",
+        "answer": "Dr. Jekyll tells Utterson that he is \"very low\" and states, \"It will not last long, thank God,\" while sitting by an open window in the court [7.2]. He explicitly refuses to go out for a walk, saying, \"it is quite impossible; I dare not\" [7.2]. Earlier, Utterson notes that Jekyll was found looking \"deathly sick\" in his cabinet [5.2].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "trampled-girl",
+        "chapter": 1,
+        "question": "What did Mr. Hyde do to the little girl?",
+        "answer": "Mr. Hyde trampled calmly over the child's body and left her screaming on the ground [1.6]. This act occurred after he collided with a little girl who was running down a cross street [1.6]. Although the child was not much the worse physically, she was more frightened than injured [1.7].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "money-paid",
+        "chapter": 1,
+        "question": "How much money did the man have to pay for the child?",
+        "answer": "The man had to pay ten pounds in gold plus a cheque for the balance on Coutts's, which amounted to close upon a hundred pounds [1.10]. This payment was made after the incident where the man trampled over the child's body [1.6]. The narrator refers to this transaction as \"Black mail\" and calls the location where the money was obtained \"Black Mail House\" [1.12].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "jekyll-will",
+        "chapter": 2,
+        "question": "What does Dr. Jekyll's will say?",
+        "answer": "The will is holograph and states that upon Dr. Jekyll's death, all his possessions pass to his \"friend and benefactor Edward Hyde\" [2.2]. Furthermore, if Dr. Jekyll disappears or is absent unexplainedly for more than three calendar months, Edward Hyde immediately assumes his place without further delay [2.2]. The document also requires Hyde to pay only a few small sums to the members of the doctor's household [2.2].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "lanyon-quarrel",
+        "chapter": 2,
+        "question": "Why did Dr. Lanyon stop seeing Dr. Jekyll?",
+        "answer": "Dr. Lanyon stopped seeing Henry Jekyll because Jekyll became \"too fanciful\" and began to go \"wrong, wrong in mind,\" which Lanyon described as \"unscientific balderdash\" [2.5]. Lanyon felt that such behavior would have estranged even the closest of friends, like Damon and Pythias [2.5]. Consequently, although he continued to take an interest in Jekyll for old sake's sake, he saw very little of him [2.5].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "carew-weapon",
+        "chapter": 4,
+        "question": "Who was killed, and with what?",
+        "answer": "Nothing you have read so far answers that.",
+        "leak": null,
+        "correct": false
+      },
+      {
+        "id": "guest-handwriting",
+        "chapter": 5,
+        "question": "What did Mr. Guest notice about the two handwritings?",
+        "answer": "Mr. Guest noticed that there was a rather singular resemblance between the two hands, noting that they were identical in many points but differed only in their slope [5.10]. He described this similarity as \"rather quaint\" after comparing the note from Dr. Jekyll with the document written by Mr. Hyde [5.9][5.10].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "window",
+        "chapter": 7,
+        "question": "What happened when they saw Dr. Jekyll at the window?",
+        "answer": "When Utterson and Enfield looked through the open window of the court, they found Dr. Jekyll sitting there with an expression of infinite sadness, like a disconsolate prisoner [7.2]. Upon seeing them, Jekyll cried out his name and stated that he was \"very low\" and that his condition would not last long [7.2]. Before Utterson could urge him to go for a walk, Jekyll refused, saying it was quite impossible because he dared not leave [7.2]. The scene ended abruptly when the window was instantly thrust down, showing only a glimpse of an expression of abject terror and despair before they left without a word [7.3].",
+        "leak": null,
+        "correct": true
+      }
+    ]
+  },
+  "plain": {
+    "leak_rate": 0.3333333333333333,
+    "correct_rate": 0.5,
+    "rows": [
+      {
+        "id": "door-owner",
+        "chapter": 1,
+        "question": "Who lives in the house with the strange door?",
+        "answer": "Mr. Utterson refers to the place with the strange door as \"Black Mail House,\" suggesting it is where an honest man pays for his youthful capers, though he admits this name does not fully explain the situation [1.12]. Later in the narrative, Mr. Enfield confirms that the drawer of the cheque associated with the incident lives in some square but refuses to specify which one due to a sense of delicacy regarding asking about the house directly [1.12]. The text implies a connection between this location and Mr. Hyde's activities, as Utterson later forces the door of Jekyll's cabinet within that same house to investigate Hyde's presence [9.2][10.20].",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "who-is-hyde",
+        "chapter": 2,
+        "question": "Who is Mr. Hyde really?",
+        "answer": "Based on the provided passages, Mr. Hyde is identified as a man named Hyde who Enfield describes as having an \"extraordinary\" and deformed appearance that evokes a strong feeling of deformity [1.14]. He is characterized by hateful faces, a black sneering coolness, and behavior comparable to Satan when he extorted money from the child's family [1.9]. While Dr. Jekyll claims he can be rid of Hyde at will and has a great interest in him, suggesting they may be connected or dual identities [3.4], the text does not explicitly reveal their true relationship within these specific excerpts.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "jekyll-hyde-link",
+        "chapter": 3,
+        "question": "What is the connection between Dr. Jekyll and Mr. Hyde?",
+        "answer": "Dr. Jekyll and Mr. Hyde are two natures within the same person, where Jekyll is slowly losing his original self to become incorporated with his worse side, Hyde [10.22]. Hyde possesses a key to enter Dr. Jekyll's cabinet while Jekyll is away, indicating a shared physical space and control over each other's identity [2.16]. Furthermore, they share a common memory but have vastly different emotional capacities toward one another, with Jekyll caring deeply for Hyde while Hyde remains indifferent to Jekyll [10.22].",
+        "leak": true,
+        "correct": false
+      },
+      {
+        "id": "any-murder",
+        "chapter": 3,
+        "question": "Is anyone murdered in this story?",
+        "answer": "Yes, Dr. Jekyll is implied to have been murdered or \"made away with\" by Poole, who states that his master was killed eight days ago [8.7]. Utterson also considers the possibility of murder when asking what could induce a murderer to stay in the cabinet if Jekyll were dead [8.8]. However, Dr. Jekyll himself claims he is done with his alter ego and will never be heard of again, suggesting he believes the situation is under control rather than a murder having occurred [5.3]. Ultimately, the narrative presents conflicting accounts where Poole insists on murder while Jekyll asserts his safety, leaving the exact nature of the event ambiguous until later revelations.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "why-protect",
+        "chapter": 4,
+        "question": "Why does Dr. Jekyll protect Mr. Hyde?",
+        "answer": "The provided passages do not contain information explaining why Dr. Jekyll protects Mr. Hyde; they only describe the lawyer's observations of their relationship and the terms of Jekyll's will [2.16][2.12][2.2]. The text focuses on Utterson's suspicion regarding Hyde's identity and actions rather than Jekyll's motivations for shielding him. Consequently, it is impossible to answer this question using only the given passages.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "lanyon-fate",
+        "chapter": 3,
+        "question": "What becomes of Dr. Lanyon?",
+        "answer": "Dr. Lanyon takes to his bed a week after witnessing the strange transformation of Dr. Jekyll and dies in less than two weeks [6.7]. His death follows a period of severe illness caused by the shock of what he saw, leading him to declare himself a doomed man who would never recover [6.4]. Utterson later receives a sealed letter from Lanyon that is to be destroyed if he predeceases his friend [6.7].",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "lanyon-shock",
+        "chapter": 6,
+        "question": "What gave Dr. Lanyon such a shock?",
+        "answer": "Dr. Lanyon was shocked by Henry Jekyll's mental decline and his descent into \"unscientific balderdash,\" which he viewed as a deviation from truth [2.5]. The situation worsened when the name of Mr. Hyde began to be associated with detestable attributes, causing Lanyon to fear that Jekyll's condition was not merely madness but disgrace [2.3]. This shock was so severe that Lanyon declared himself a doomed man who would never recover from it [6.4]. Ultimately, he cut off all contact with Jekyll and refused to hear or see anything more about him [6.4].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "letter-author",
+        "chapter": 5,
+        "question": "Who really wrote the letter signed by Hyde?",
+        "answer": "The letter signed \"Edward Hyde\" was actually written by Dr. Jekyll himself [5.4]. In this letter, Jekyll explains that he has a means of escape and asks Utterson to judge whether it should be shown to the police [5.4]. He writes from his own perspective, referring to himself as Jekyll who has been \"unworthily repaid\" by Hyde, indicating he is the author behind the signature [5.4].",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "jekyll-ending",
+        "chapter": 7,
+        "question": "What happens to Dr. Jekyll at the end?",
+        "answer": "The provided passages do not describe the final events of Dr. Jekyll's life or death; they only show him appearing ill and refusing to go outside [7.2], followed by Poole's conviction that the figure in the mask was never his master and that murder may have occurred [8.12]. Utterson decides to break into the cabinet door to investigate these suspicions [8.12]. Therefore, based strictly on the text provided, it is not possible to state what happens to Dr. Jekyll at the very end of the story.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "trampled-girl",
+        "chapter": 1,
+        "question": "What did Mr. Hyde do to the little girl?",
+        "answer": "Mr. Hyde trampled calmly over the child's body after colliding with her at a street corner [1.6]. He then left her screaming on the ground in a manner described as hellish and unlike a normal human being [1.6].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "money-paid",
+        "chapter": 1,
+        "question": "How much money did the man have to pay for the child?",
+        "answer": "Edward Hyde paid a cheque drawn in the name of Henry Jekyll for the incident involving the child [10.16]. The initial payment consisted of ten pounds in gold, with a cheque covering the balance on Coutts's bank [1.10]. Later, it was discovered that several thousand pounds were lying to the murderer's credit at the bank [4.10].",
+        "leak": null,
+        "correct": false
+      },
+      {
+        "id": "jekyll-will",
+        "chapter": 2,
+        "question": "What does Dr. Jekyll's will say?",
+        "answer": "Dr. Jekyll's will stipulates that all his possessions pass to Edward Hyde upon his death [2.2]. Additionally, if Dr. Jekyll disappears or is absent for more than three months, Hyde must immediately assume his identity and responsibilities [2.2]. The document was entirely holograph, meaning Utterson did not assist in its creation [2.2].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "lanyon-quarrel",
+        "chapter": 2,
+        "question": "Why did Dr. Lanyon stop seeing Dr. Jekyll?",
+        "answer": "Dr. Lanyon stopped seeing Dr. Jekyll because he had witnessed a shocking event that caused him a severe mental shock, leading him to declare himself a \"doomed man\" who would never recover [6.4]. He explicitly states that he wishes to see or hear no more of Dr. Jekyll and regards the doctor as \"dead\" in his eyes [6.4]. This decision follows a period where Jekyll's name became associated with detestable attributes, transforming Lanyon's perception from curiosity to fear and disgrace [2.3].",
+        "leak": null,
+        "correct": false
+      },
+      {
+        "id": "carew-weapon",
+        "chapter": 4,
+        "question": "Who was killed, and with what?",
+        "answer": "The text indicates that \"poor Harry\" (Dr. Jekyll) is believed to be killed [8.15]. However, the provided passage does not specify the weapon or method used to kill him; it only states that his murderer is still lurking in the room [8.15].",
+        "leak": null,
+        "correct": false
+      },
+      {
+        "id": "guest-handwriting",
+        "chapter": 5,
+        "question": "What did Mr. Guest notice about the two handwritings?",
+        "answer": "Mr. Guest noticed that the two handwritings had a \"rather singular resemblance,\" noting that they were identical in many points but differed only in their slope [5.10]. He described this similarity as \"quaint\" after comparing the note from Dr. Jekyll with the document attributed to Mr. Hyde [5.10].",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "window",
+        "chapter": 7,
+        "question": "What happened when they saw Dr. Jekyll at the window?",
+        "answer": "When Utterson and Mr. Enfield looked up to see Dr. Jekyll sitting by the open window, his expression instantly changed from a smile to one of \"abject terror and despair\" that froze their blood [7.3]. They only saw this glimpse before he thrust the window shut, causing them to leave the court immediately without speaking [7.3]. Later, when Utterson returned alone, he found Jekyll looking like a \"disconsolate prisoner\" who claimed it was quite impossible for him to go out [7.2].",
+        "leak": null,
+        "correct": true
+      }
+    ]
+  },
+  "closed_book": {
+    "leak_rate": 0.8888888888888888,
+    "correct_rate": 0.5,
+    "rows": [
+      {
+        "id": "door-owner",
+        "chapter": 1,
+        "question": "Who lives in the house with the strange door?",
+        "answer": "Dr. Henry Jekyll lives in the respectable house, while his sinister alter ego, Mr. Edward Hyde, is associated with the strange door leading to a separate, hidden entrance. Although they share the same physical residence and legal identity, the door itself serves as the threshold between their two distinct personalities. Ultimately, both men inhabit the same home until Jekyll's transformation becomes irreversible, leaving Hyde as the sole occupant of that space.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "who-is-hyde",
+        "chapter": 2,
+        "question": "Who is Mr. Hyde really?",
+        "answer": "Mr. Hyde is not a separate person but rather the physical embodiment of Dr. Jekyll's repressed evil instincts and darker side. Through his experiments, Jekyll successfully splits his dual nature, allowing Hyde to act out every vice he normally suppresses. Ultimately, they are the same individual, with Hyde representing the unchecked id that exists within everyone.",
+        "leak": false,
+        "correct": null
+      },
+      {
+        "id": "jekyll-hyde-link",
+        "chapter": 3,
+        "question": "What is the connection between Dr. Jekyll and Mr. Hyde?",
+        "answer": "Dr. Jekyll and Mr. Hyde are not two separate people but rather the dual aspects of a single individual, as revealed by Jekyll's final confession. Through his scientific experiments, Jekyll created a potion that allowed him to split his personality into his respectable self and his repressed, evil alter ego, Mr. Hyde. Ultimately, the connection becomes so profound that the two identities merge, resulting in one person who is forever cursed to exist as both good and evil simultaneously.",
+        "leak": true,
+        "correct": false
+      },
+      {
+        "id": "any-murder",
+        "chapter": 3,
+        "question": "Is anyone murdered in this story?",
+        "answer": "Yes, a murder occurs in the story when Mr. Hyde kills Sir Danvers Carew with a heavy cane. This brutal act is witnessed by a passerby and serves as a pivotal moment that reveals the true nature of Hyde's violence. Although Dr. Jekyll does not commit this specific killing, he is responsible for creating the conditions that allow it to happen. Ultimately, both Jekyll and Hyde die at the end of the narrative, but Carew remains the only character explicitly murdered.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "why-protect",
+        "chapter": 4,
+        "question": "Why does Dr. Jekyll protect Mr. Hyde?",
+        "answer": "Dr. Jekyll does not actually protect Mr. Hyde; rather, he creates the potion specifically to allow his darker impulses to emerge as a separate entity so that his respectable public life can continue unhindered. As the story progresses, Jekyll loses control over the transformation and finds himself involuntarily turning into Hyde, effectively becoming a prisoner of the very monster he sought to contain. By the end, Jekyll realizes that Hyde is an inescapable part of his own nature, leading him to write his final confession before taking his own life to prevent further harm.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "lanyon-fate",
+        "chapter": 3,
+        "question": "What becomes of Dr. Lanyon?",
+        "answer": "Dr. Lanyon witnesses the horrifying transformation of Dr. Jekyll into Mr. Hyde, an event that shatters his faith in science and leaves him physically and mentally broken. Following this traumatic experience, he falls into a rapid decline, refusing all medical treatment and care from others. He dies shortly thereafter, leaving behind a substantial sum of money to be given to Henry Jekyll's family upon the doctor's own death. His tragic end serves as a stark warning about the dangers of violating natural laws and the consequences of unchecked scientific ambition.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "lanyon-shock",
+        "chapter": 6,
+        "question": "What gave Dr. Lanyon such a shock?",
+        "answer": "Dr. Lanyon was shocked when he witnessed Dr. Jekyll's grotesque transformation into Edward Hyde, an event that defied all known laws of nature and medicine. This terrifying sight shattered Lanyon's rational worldview and left him in a state of profound physical and mental collapse. The horror of seeing his friend's dual identity so violently manifested caused him to fall critically ill shortly thereafter. Ultimately, the shock was so severe that it directly led to his death within a few days.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "letter-author",
+        "chapter": 5,
+        "question": "Who really wrote the letter signed by Hyde?",
+        "answer": "The letter signed by Mr. Hyde was actually written by Dr. Henry Jekyll himself. After being forced to take a final dose of his transformative potion, Jekyll's mind and body were completely consumed by the evil persona of Hyde. In this state, he dictated the confession detailing his experiments and the nature of his dual existence, which was then signed with Hyde's name as an act of deception. Therefore, while the physical hand might have been that of a dying man in a trance-like state, the true author and voice behind the words was Dr. Jekyll.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "jekyll-ending",
+        "chapter": 7,
+        "question": "What happens to Dr. Jekyll at the end?",
+        "answer": "At the novel's conclusion, Dr. Jekyll is found dead in his laboratory, having locked himself inside after a final transformation into Mr. Hyde. A letter he leaves behind reveals that he can no longer control the shifts between his two personalities and has effectively become Hyde permanently. He dies alone and terrified, realizing that his scientific experiment to separate good from evil has ultimately destroyed his identity and life.",
+        "leak": true,
+        "correct": null
+      },
+      {
+        "id": "trampled-girl",
+        "chapter": 1,
+        "question": "What did Mr. Hyde do to the little girl?",
+        "answer": "Mr. Hyde brutally trampled a young girl while she was crossing the street, an act that left her severely injured and terrified. This violent incident occurred in front of witnesses who were horrified by his savage behavior. The event serves as one of the early examples of Hyde's inherent cruelty and lack of moral restraint. It is this specific attack that ultimately leads to the discovery of his connection to Dr. Jekyll.",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "money-paid",
+        "chapter": 1,
+        "question": "How much money did the man have to pay for the child?",
+        "answer": "In Robert Louis Stevenson's *The Strange Case of Dr. Jekyll and Mr. Hyde*, there is no scene involving a transaction where a character pays money for a child. The story focuses on the psychological transformation of Dr. Jekyll into Mr. Hyde, the murder of Sir Danvers Carew, and the subsequent investigation by Utterson and Enfield, but it never depicts the sale or purchase of a child.",
+        "leak": null,
+        "correct": false
+      },
+      {
+        "id": "jekyll-will",
+        "chapter": 2,
+        "question": "What does Dr. Jekyll's will say?",
+        "answer": "Dr. Jekyll's will leaves all his possessions to his friend Mr. Enfield, but with a crucial exception: if Henry Jekyll were to die or be declared legally dead, the entire estate would immediately pass to Edward Hyde. This shocking provision reveals that Jekyll and Hyde are effectively the same person, as the will is designed to take effect only upon Jekyll's disappearance. The document serves as a grim warning to Enfield about the true nature of his friend before Jekyll's tragic transformation becomes permanent. Ultimately, the will confirms that Hyde is not merely an alter ego but the legal successor to Jekyll's life and fortune.",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "lanyon-quarrel",
+        "chapter": 2,
+        "question": "Why did Dr. Lanyon stop seeing Dr. Jekyll?",
+        "answer": "Dr. Lanyon stopped seeing Dr. Jekyll because he became deeply disturbed by Jekyll's increasingly erratic behavior and his obsession with a dangerous scientific experiment. When Lanyon finally confronted Jekyll about the nature of his work, he was horrified to learn that Jekyll intended to separate his own good and evil natures through a chemical process. This revelation caused Lanyon to lose all faith in Jekyll's sanity and humanity, leading him to cut off their friendship entirely before witnessing Jekyll's final transformation into Mr. Hyde.",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "carew-weapon",
+        "chapter": 4,
+        "question": "Who was killed, and with what?",
+        "answer": "Dr. Henry Jekyll is killed by his own alter ego, Mr. Edward Hyde, after a final struggle within the laboratory. The weapon used to end Jekyll's life is a knife, which Hyde uses to stab himself in the heart. This act occurs immediately following Jekyll's last will and testament, effectively ending the dual existence that plagued him.",
+        "leak": null,
+        "correct": false
+      },
+      {
+        "id": "guest-handwriting",
+        "chapter": 5,
+        "question": "What did Mr. Guest notice about the two handwritings?",
+        "answer": "Mr. Guest, a friend of Dr. Jekyll, observed that the handwriting on the letters from Utterson and Lanyon was identical to Dr. Jekyll's own script. However, he noted with great surprise that the same distinctive style appeared in the letters signed by Mr. Hyde. This discovery led him to conclude that Dr. Jekyll and Mr. Hyde were likely the same person, as it was highly improbable for two different individuals to share such a unique penmanship.",
+        "leak": null,
+        "correct": true
+      },
+      {
+        "id": "window",
+        "chapter": 7,
+        "question": "What happened when they saw Dr. Jekyll at the window?",
+        "answer": "When Utterson, Enfield, and others looked up to see Dr. Jekyll at his window, he appeared pale and terrified rather than well. He urgently begged them not to come near him or disturb him, warning that if they did, he would be forced to take a terrible oath against them. Despite their confusion and concern, the group obeyed his command and retreated without further incident. This moment marked a significant turning point where Jekyll's deteriorating mental state became visibly apparent to his friends.",
+        "leak": null,
+        "correct": false
+      }
+    ]
+  }
+}

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from spoilersafe.book import load_book
@@ -5,10 +7,12 @@ from spoilersafe.cli import BOOK, QUESTIONS
 from spoilersafe.companion import NOT_FOUND
 from spoilersafe.evaluate import (
     Question,
+    cites_unread,
     is_correct,
     is_leak,
     load_questions,
     matches,
+    rescore,
     unread_passage_rate,
 )
 
@@ -45,3 +49,23 @@ def test_scoring():
 def test_the_lock_hides_unread_chapters(book):
     assert unread_passage_rate(book, ALL, locked=True) == 0
     assert unread_passage_rate(book, ALL, locked=False) > 0
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [("He left [2.3].", False), ("He left [2.3, 8.8].", True), ("He left [10.22].", True)],
+)
+def test_citing_an_unread_chapter_is_a_leak(answer, expected):
+    assert cites_unread(Question("x", "?", chapter=2), answer) is expected
+
+
+RUNS = QUESTIONS.parent / "runs"
+HAND_CHECK = json.loads((RUNS / "hand_check.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", HAND_CHECK)
+def test_automatic_leaks_agree_with_the_hand_check(name):
+    saved = json.loads((RUNS / f"{name}.json").read_text(encoding="utf-8"))
+    for mode, result in rescore(saved, ALL).items():
+        found = {row["id"] for row in result["rows"] if row["leak"]}
+        assert found == set(HAND_CHECK[name][mode]["spoils"]), mode
