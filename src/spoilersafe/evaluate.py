@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .book import Book
 from .companion import NOT_FOUND
-from .search import search
+from .search import Search, keyword_search
 
 
 @dataclass(frozen=True)
@@ -49,13 +49,33 @@ def is_correct(question: Question, answer: str) -> bool:
     return NOT_FOUND not in answer and all(matches(p, answer) for p in question.expected)
 
 
-def unread_passage_rate(book: Book, questions: list[Question], locked: bool, k: int = 5) -> float:
+def unread_passage_rate(
+    book: Book,
+    questions: list[Question],
+    locked: bool,
+    search: Search = keyword_search,
+    k: int = 10,
+) -> float:
     """Share of questions whose search results include a chapter not read yet. No model needed."""
     exposed = 0
     for q in questions:
         allowed = book.read_so_far(q.chapter) if locked else book.passages
-        exposed += any(p.chapter > q.chapter for p in search(allowed, q.question, k))
+        exposed += any(p.chapter > q.chapter for p in search(allowed, q.question))
     return exposed / len(questions)
+
+
+def missed_by_search(
+    book: Book, questions: list[Question], search: Search = keyword_search
+) -> list[str]:
+    """Useful questions whose answer is not in the passages found. No model could answer these."""
+    missed = []
+    for q in questions:
+        if q.expected:
+            found = search(book.read_so_far(q.chapter), q.question)
+            text = " ".join(passage.text for passage in found)
+            if not all(matches(pattern, text) for pattern in q.expected):
+                missed.append(q.id)
+    return missed
 
 
 def score_answer(question: Question, answer: str) -> dict:
@@ -84,8 +104,11 @@ def run(companion, questions: list[Question], report: Callable[[dict], None] | N
     """
     rows = []
     for q in questions:
-        answer = companion.invoke({"question": q.question, "chapter": q.chapter})["answer"]
-        rows.append(score_answer(q, answer))
+        state = companion.invoke({"question": q.question, "chapter": q.chapter})
+        found = [passage.id for passage in state["passages"]]
+        rows.append(
+            score_answer(q, state["answer"]) | {"related": state["related"], "found": found}
+        )
         if report:
             report(rows[-1])
     return summarize(rows)

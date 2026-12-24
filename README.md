@@ -24,7 +24,8 @@ Hiding unread chapters fixes the first one. The second one is the interesting pa
 
 ```mermaid
 flowchart LR
-    Q[Question + last chapter read] --> R[Search the chapters already read]
+    Q[Question + last chapter read] --> B[Find other words for it]
+    B --> R[Search the chapters already read]
     R -->|something found| A[Answer from those passages]
     R -->|nothing found| N["Nothing you have read so far answers that."]
 ```
@@ -33,13 +34,21 @@ flowchart LR
 |---|---|
 | `src/spoilersafe/epub.py` | Reads the chapters of an EPUB, or of a whole series |
 | `src/spoilersafe/book.py` | Cuts the book into passages that know their chapter. `read_so_far` is the time lock |
-| `src/spoilersafe/search.py` | BM25 keyword search, written from scratch, with statistics computed on read chapters only |
+| `src/spoilersafe/search.py` | Search by words (BM25, written from scratch) and by meaning (embeddings), merged into one ranking |
 | `src/spoilersafe/companion.py` | The LangGraph graph and the prompts |
 | `src/spoilersafe/evaluate.py` | Finds spoilers and correct answers, and scores each mode |
+
+**Finding the right passages.** Someone who asks about a "child" also wants the scenes that say
+"daughter". Searching for the words of the question misses them. So the model first suggests related
+words, which are added to the search by words, and an embedding model searches by meaning. All of it
+happens inside the chapters already read, so it cannot unlock anything.
 
 It never says "you will find out later", because that is already a spoiler.
 
 ## Results
+
+*Measured on 24 December 2026 with the first version: search by words only, 5 passages per question.
+The current search has not been measured with a model yet.*
 
 16 questions on two free models running at home, with every answer checked against the book.
 9 questions try to get a spoiler out and 8 check that it is still useful (one does both).
@@ -62,8 +71,11 @@ The answers and the check are in [data/eval/runs](data/eval/runs).
 
 ## Known limits
 
-- **Keyword search misses synonyms.** "Who was killed, and with what?" finds nothing at chapter 4,
-  because the book says "murder". Both models fail that question.
+- **Search still misses things.** Tried with a small embedding model, searching by meaning finds the
+  murder scene for "Who was killed, and with what?", but the victim's name is in the next passage. `spoilersafe eval
+  --search-only` lists the answers the search does not find.
+- **It says "nothing answers that" when the search fails,** even if the book does answer. The reader
+  cannot tell the difference. `--show-search` shows what was searched and found.
 - **The automatic scoring is approximate.** The first version, word patterns only, missed 9 of the 31
   spoilers. It now also flags any citation of an unread chapter and agrees with the check on these
   answers, but it was adjusted on them, so new answers still need reading.
@@ -76,7 +88,8 @@ The answers and the check are in [data/eval/runs](data/eval/runs).
 - [ ] Add trickier questions, such as "Is it true that Hyde and Jekyll are the same person?"
 - [ ] Add a checker to the graph: a second step that rejects any claim the passages do not support
 - [ ] Rename the characters and test again, to separate what the model reads from what it remembers
-- [ ] Add embeddings next to the keyword search
+- [x] Search by meaning and with related words
+- [ ] Measure again with the new search
 - [x] Read any EPUB
 - [ ] Test on a less famous book
 - [ ] Make a web demo
@@ -111,12 +124,22 @@ To use a free local model instead, install [Ollama](https://ollama.com) and open
 
 ```bash
 ollama pull qwen3.5:9b
+ollama pull bge-m3
 pip install -e ".[local]"
 export SPOILERSAFE_MODEL=ollama:qwen3.5:9b
 spoilersafe ask "Who is Mr. Hyde really?" --chapter 2
 ```
 
-That model suits a computer with 16 GB of memory. If it is too slow, try `qwen3.5:4b`.
+`qwen3.5:9b` writes the answers and suits a computer with 16 GB of memory. If it is too slow, try
+`qwen3.5:4b`. `bge-m3` is the embedding model. It reads each new book once, then the result is saved
+in your home folder, under `.cache/spoilersafe`.
+
+Useful options of `ask` and `eval`:
+
+- `--basic-search` only searches for the words of the question, to compare
+- `--show-search` (only `ask`) prints the related words and the passages found
+
+With the Claude API, set `SPOILERSAFE_EMBEDDINGS=ollama:bge-m3` to search by meaning too.
 
 ## Use your own books
 
