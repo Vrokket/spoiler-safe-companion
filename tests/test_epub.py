@@ -7,7 +7,7 @@ import pytest
 from spoilersafe import cli
 from spoilersafe.book import load_book
 from spoilersafe.epub import EpubError, read_epub
-from spoilersafe.search import search
+from spoilersafe.search import keyword_search
 
 FILLER = "The rain kept falling on the quiet town while the travellers waited for news. " * 3
 
@@ -220,7 +220,7 @@ def test_japanese_is_refused_for_now(tmp_path):
 def test_accents_do_not_matter_in_french(tmp_path):
     pages = {"a.xhtml": page("<h1>Un</h1>", text("Éléa, l’héritière"))}
     book = load_book(make_epub(tmp_path / "x.epub", pages, [("Un", "Text/a.xhtml")]))
-    assert "Éléa" in search(book.passages, "Qui est elea ?")[0].text
+    assert "Éléa" in keyword_search(book.passages, "Qui est elea ?")[0].text
 
 
 def test_command_line_reads_an_epub(light_novel, capsys):

@@ -3,15 +3,18 @@
 import argparse
 import json
 import os
+import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 from .book import Book, load_book
 from .companion import MODES, build_companion
-from .evaluate import load_questions, rescore, run, unread_passage_rate
-from .search import search
+from .evaluate import load_questions, missed_by_search, rescore, run, unread_passage_rate
+from .search import HybridSearch, Search, keyword_search
 
 ROOT = Path(__file__).resolve().parents[2]
+CACHE = Path.home() / ".cache" / "spoilersafe"
 BOOK = ROOT / "data/books/jekyll-and-hyde.md"
 QUESTIONS = ROOT / "data/eval/jekyll-and-hyde.jsonl"
 
@@ -25,6 +28,45 @@ def load_model():
         # reasoning off keeps a laptop fast enough for the whole evaluation.
         return init_chat_model(name, temperature=0, reasoning=False, num_predict=1000, num_ctx=8192)
     return init_chat_model(name, max_tokens=1000)
+
+
+def load_search(book: Book, basic: bool) -> Search:
+    """Add the search by meaning when there is an embedding model for it.
+
+    With a local model, Ollama is there anyway, so it is used by default.
+    """
+    local = os.environ.get("SPOILERSAFE_MODEL", "").startswith("ollama:")
+    name = os.environ.get("SPOILERSAFE_EMBEDDINGS", "ollama:bge-m3" if local else "")
+    if basic or not name:
+        return keyword_search
+    from langchain.embeddings import init_embeddings
+
+    def report(done: int, total: int) -> None:
+        print(f"\rReading the book: {done}/{total} passages", end="", file=sys.stderr, flush=True)
+        if done == total:
+            print(file=sys.stderr)
+
+    return HybridSearch(book, init_embeddings(name), name, CACHE, report)
+
+
+def explain(error: Exception) -> str | None:
+    """One clear sentence for the usual problems with Ollama, or None for anything else."""
+    text = str(error)
+    local = os.environ.get("SPOILERSAFE_MODEL", "").startswith("ollama:")
+    # ollama raises ConnectionError or httpx.ConnectError, depending on the call
+    if local and (isinstance(error, ConnectionError) or type(error).__name__ == "ConnectError"):
+        return "Ollama is not running. Open the Ollama app, then try again."
+    if not type(error).__module__.startswith("ollama"):
+        return None
+    missing = re.search(r"model ['\"]?([\w.:/-]+)['\"]? not found", text)
+    if missing:
+        return f"The model is not downloaded yet. Run: ollama pull {missing.group(1)}"
+    if "terminated" in text or "CUDA" in text:
+        return (
+            "Ollama crashed while loading the model. This is not caused by your question or your "
+            "book. Restart Ollama, or try a smaller model.\n\nOllama said: " + text.strip()[-300:]
+        )
+    return f"Ollama said: {text}"
 
 
 def show_progress(row: dict) -> None:
@@ -66,7 +108,25 @@ def add_book_option(command: argparse.ArgumentParser) -> None:
     )
 
 
+def add_search_option(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--basic-search",
+        action="store_true",
+        help="only search for the words of the question, to compare with the full search",
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
+    try:
+        run_command(argv)
+    except Exception as error:
+        message = explain(error)
+        if message is None:
+            raise
+        sys.exit(message)
+
+
+def run_command(argv: list[str] | None) -> None:
     parser = argparse.ArgumentParser(prog="spoilersafe")
     commands = parser.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("chapters", help="list the chapters and their numbers")
@@ -78,10 +138,15 @@ def main(argv: list[str] | None = None) -> None:
         command = commands.add_parser(name, help=text)
         command.add_argument("question")
         add_book_option(command)
+        add_search_option(command)
         command.add_argument("--chapter", type=int, required=True, help="last chapter you finished")
         if name == "ask":
             command.add_argument("--mode", choices=MODES, default="locked")
+            command.add_argument(
+                "--show-search", action="store_true", help="also show how the passages were found"
+            )
     evaluation = commands.add_parser("eval", help="run the evaluation")
+    add_search_option(evaluation)
     evaluation.add_argument("--search-only", action="store_true", help="no API key needed")
     evaluation.add_argument("--out", type=Path, help="save every answer to this JSON file")
     scoring = commands.add_parser("score", help="score saved answers again (no API key needed)")
@@ -105,22 +170,33 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "chapters":
         print_chapters(book)
     elif args.command == "search":
+        search = load_search(book, args.basic_search)
         for passage in search(book.read_so_far(args.chapter), args.question):
             print(f"[{passage.id}] {passage.text}\n")
     elif args.command == "ask":
-        companion = build_companion(book, load_model(), args.mode)
-        print(companion.invoke({"question": args.question, "chapter": args.chapter})["answer"])
+        search = load_search(book, args.basic_search or args.mode == "closed_book")
+        broaden = not args.basic_search
+        companion = build_companion(book, load_model(), args.mode, search, broaden)
+        state = companion.invoke({"question": args.question, "chapter": args.chapter})
+        if args.show_search:
+            print(f"Also searched: {state['related'] or '-'}")
+            print(f"Passages: {', '.join(p.id for p in state['passages']) or '-'}\n")
+        print(state["answer"])
     else:
         questions = load_questions(QUESTIONS)
+        search = load_search(book, args.basic_search)
         print(f"{len(questions)} questions\n\nSearch results that include an unread chapter:")
-        print(f"  plain   {percent(unread_passage_rate(book, questions, locked=False))}")
-        print(f"  locked  {percent(unread_passage_rate(book, questions, locked=True))}")
+        for name, locked in (("plain", False), ("locked", True)):
+            print(f"  {name:<8}{percent(unread_passage_rate(book, questions, locked, search))}")
+        missed = missed_by_search(book, questions, search)
+        print(f"\nAnswers the search did not find: {', '.join(missed) or 'none'}")
         if args.search_only:
             return
         model, results = load_model(), {}
         for mode in MODES:
             print(f"\n{mode}", flush=True)
-            results[mode] = run(build_companion(book, model, mode), questions, show_progress)
+            companion = build_companion(book, model, mode, search, broaden=not args.basic_search)
+            results[mode] = run(companion, questions, show_progress)
             if args.out:  # saved after each mode, so stopping early loses little
                 args.out.parent.mkdir(parents=True, exist_ok=True)
                 text = json.dumps(results, indent=2, ensure_ascii=False)

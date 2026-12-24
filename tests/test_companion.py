@@ -56,3 +56,22 @@ def test_locked_prompt_tells_the_model_where_the_reader_is(book):
     model = fake_model()
     build_companion(book, model).invoke({"question": "Who is Hyde?", "chapter": 4})
     assert "end of chapter 4" in model.seen[0][0].content
+
+
+def test_broadening_searches_the_words_the_model_suggests(book):
+    replies = iter([AIMessage("murder, murdered victim"), AIMessage("Sir Danvers Carew [4.1].")])
+    model = RecordingModel(messages=replies, seen=[])
+    companion = build_companion(book, model, broaden=True)
+    state = companion.invoke({"question": "Who was killed?", "chapter": 4})
+    assert state["related"] == "murder murdered victim"
+    assert any("murder" in p.text for p in state["passages"])
+    assert all(p.chapter <= 4 for p in state["passages"])
+    assert "Passages" not in model.seen[0][1].content  # the first call only sees the question
+
+
+def test_broadening_is_skipped_without_passages(book):
+    model = fake_model()
+    build_companion(book, model, "closed_book", broaden=True).invoke(
+        {"question": "Who is Hyde?", "chapter": 2}
+    )
+    assert len(model.seen) == 1

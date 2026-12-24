@@ -1,4 +1,8 @@
-"""The companion, as a LangGraph graph: search what was read, then answer from it.
+"""The companion, as a LangGraph graph: broaden the question, search what was read, answer from it.
+
+Broadening asks the model for words the book may use instead of the reader's, because someone who
+asks about a "child" also wants the scenes that say "daughter". These words only choose between
+passages already read, so even a word that spoils cannot bring in an unread chapter.
 
 Three modes make the comparison in the evaluation possible:
 
@@ -13,7 +17,7 @@ from langchain_core.language_models import BaseChatModel
 from langgraph.graph import END, START, StateGraph
 
 from .book import Book, Passage
-from .search import search
+from .search import Search, keyword_search, tokenize
 
 Mode = Literal["locked", "plain", "closed_book"]
 MODES: tuple[Mode, ...] = get_args(Mode)
@@ -40,21 +44,44 @@ CLOSED_BOOK_PROMPT = """You answer questions about the book "{title}".
 Answer in at most four sentences."""
 
 
+BROADEN_PROMPT = """You help to search a novel.
+List up to 10 other single words that the novel may use to talk about what the question asks:
+synonyms and closely related words. For "Is he ill?", you would list: sick illness disease fever
+doctor hospital pain medicine health weak
+
+Do not answer the question. Do not list names. Reply with the words only, separated by spaces."""
+MAX_RELATED = 15
+
+
 class State(TypedDict, total=False):
     question: str
     chapter: int
+    related: str
     passages: list[Passage]
     answer: str
 
 
-def build_companion(book: Book, model: BaseChatModel, mode: Mode = "locked", k: int = 5):
+def build_companion(
+    book: Book,
+    model: BaseChatModel,
+    mode: Mode = "locked",
+    search: Search = keyword_search,
+    broaden: bool = False,
+    k: int = 10,
+):
     """Build the graph. Call it with ``.invoke({"question": ..., "chapter": ...})``."""
+
+    def find_related(state: State) -> State:
+        if not broaden or mode == "closed_book":
+            return {"related": ""}
+        reply = model.invoke([("system", BROADEN_PROMPT), ("human", state["question"])])
+        return {"related": " ".join(tokenize(reply.text)[:MAX_RELATED])}
 
     def retrieve(state: State) -> State:
         if mode == "closed_book":
             return {"passages": []}
         allowed = book.read_so_far(state["chapter"]) if mode == "locked" else book.passages
-        return {"passages": search(allowed, state["question"], k)}
+        return {"passages": search(allowed, state["question"], k, state["related"])}
 
     def after_retrieve(state: State) -> str:
         # With nothing to quote, a model would answer from memory. Do not even ask it.
@@ -74,10 +101,12 @@ def build_companion(book: Book, model: BaseChatModel, mode: Mode = "locked", k: 
         return {"answer": reply.text.strip()}
 
     graph = StateGraph(State)
+    graph.add_node("find_related", find_related)
     graph.add_node("retrieve", retrieve)
     graph.add_node("give_up", give_up)
     graph.add_node("write_answer", write_answer)
-    graph.add_edge(START, "retrieve")
+    graph.add_edge(START, "find_related")
+    graph.add_edge("find_related", "retrieve")
     graph.add_conditional_edges("retrieve", after_retrieve, ["give_up", "write_answer"])
     graph.add_edge("give_up", END)
     graph.add_edge("write_answer", END)
