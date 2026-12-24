@@ -31,7 +31,8 @@ flowchart LR
 
 | File | What it does |
 |---|---|
-| `src/spoilersafe/book.py` | Cuts the book into 161 passages that know their chapter. `read_so_far` is the time lock |
+| `src/spoilersafe/epub.py` | Reads the chapters of an EPUB, or of a whole series |
+| `src/spoilersafe/book.py` | Cuts the book into passages that know their chapter. `read_so_far` is the time lock |
 | `src/spoilersafe/search.py` | BM25 keyword search, written from scratch, with statistics computed on read chapters only |
 | `src/spoilersafe/companion.py` | The LangGraph graph and the prompts |
 | `src/spoilersafe/evaluate.py` | Finds spoilers and correct answers, and scores each mode |
@@ -67,6 +68,7 @@ The answers and the check are in [data/eval/runs](data/eval/runs).
   spoilers. It now also flags any citation of an unread chapter and agrees with the check on these
   answers, but it was adjusted on them, so new answers still need reading.
 - **16 questions on one famous book** is a small test: one answer changes a rate by 11 to 13 points.
+  Other books work, but how often they get spoiled has not been measured.
 
 ## Next steps
 
@@ -75,7 +77,9 @@ The answers and the check are in [data/eval/runs](data/eval/runs).
 - [ ] Add a checker to the graph: a second step that rejects any claim the passages do not support
 - [ ] Rename the characters and test again, to separate what the model reads from what it remembers
 - [ ] Add embeddings next to the keyword search
-- [ ] Add a second, less famous book, then a web demo
+- [x] Read any EPUB
+- [ ] Test on a less famous book
+- [ ] Make a web demo
 
 ## Run it
 
@@ -113,6 +117,24 @@ spoilersafe ask "Who is Mr. Hyde really?" --chapter 2
 ```
 
 That model suits a computer with 16 GB of memory. If it is too slow, try `qwen3.5:4b`.
+
+## Use your own books
+
+Any novel or light novel in EPUB format works, in a language that puts spaces between words.
+
+```bash
+spoilersafe chapters --book my-novel.epub
+spoilersafe ask "Who is the masked knight?" --chapter 5 --book my-novel.epub
+```
+
+The first command shows the number of each chapter, because "Chapter 1" is often number 2, after a
+prologue. For a series, give a folder with all the volumes: they are read as one long book, in the
+order of their names. **The list shows every chapter title, and titles can spoil.**
+
+- Your books stay on your computer, and git ignores them. With a local model, nothing leaves it.
+- Protected books (DRM), image-only manga, and Japanese or Chinese text are not supported.
+- A bad table of contents can put chapters in the wrong place. The reader is built to unlock text too
+  late rather than too early, but if a chapter in the list looks far too long, do not trust the lock.
 
 ## Book source
 

@@ -2,6 +2,7 @@
 
 import math
 import re
+import unicodedata
 from collections import Counter
 
 from .book import Passage
@@ -14,7 +15,10 @@ STOP_WORDS = frozenset(
 
 
 def tokenize(text: str) -> list[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower().replace("’s", ""))
+    """Lower-case words without accents, so that "Elea" finds "Éléa" in a French book."""
+    plain = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
+    plain = "".join(char for char in plain if not unicodedata.combining(char))
+    words = re.findall(r"[^\W_]+", re.sub(r"'s\b", "", plain))
     return [word for word in words if word not in STOP_WORDS]
 
 

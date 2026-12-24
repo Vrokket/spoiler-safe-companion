@@ -7,3 +7,6 @@ dist/
 .env
 .DS_Store
 results/
+# Your own books stay on your computer
+*.epub
+/books/

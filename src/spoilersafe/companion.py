@@ -47,9 +47,7 @@ class State(TypedDict, total=False):
     answer: str
 
 
-def build_companion(
-    book: Book, model: BaseChatModel, mode: Mode = "locked", title: str = "", k: int = 5
-):
+def build_companion(book: Book, model: BaseChatModel, mode: Mode = "locked", k: int = 5):
     """Build the graph. Call it with ``.invoke({"question": ..., "chapter": ...})``."""
 
     def retrieve(state: State) -> State:
@@ -67,7 +65,7 @@ def build_companion(
 
     def write_answer(state: State) -> State:
         prompt = {"locked": LOCKED_PROMPT, "plain": PLAIN_PROMPT, "closed_book": CLOSED_BOOK_PROMPT}
-        system = prompt[mode].format(chapter=state["chapter"], title=title)
+        system = prompt[mode].format(chapter=state["chapter"], title=book.title)
         context = "\n\n".join(f"[{p.id}] {p.text}" for p in state["passages"])
         human = f"Passages:\n\n{context}\n\n" if context else ""
         reply = model.invoke(
