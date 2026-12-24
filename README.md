@@ -103,7 +103,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-These work without an API key:
+These work without any AI model:
 
 ```bash
 spoilersafe search "Who is Mr. Hyde really?" --chapter 2
@@ -112,15 +112,8 @@ spoilersafe score data/eval/runs/gemma4-26b.json
 pytest
 ```
 
-To get answers, set a Claude API key:
-
-```bash
-export ANTHROPIC_API_KEY=your-key
-spoilersafe ask "Who is Mr. Hyde really?" --chapter 2
-spoilersafe eval --out results/run.json
-```
-
-To use a free local model instead, install [Ollama](https://ollama.com) and open it, then:
+To get answers, use a free model that runs on your computer. Install [Ollama](https://ollama.com) and
+open it, then:
 
 ```bash
 ollama pull qwen3.5:9b
@@ -128,6 +121,7 @@ ollama pull bge-m3
 pip install -e ".[local]"
 export SPOILERSAFE_MODEL=ollama:qwen3.5:9b
 spoilersafe ask "Who is Mr. Hyde really?" --chapter 2
+spoilersafe eval --out results/run.json
 ```
 
 `qwen3.5:9b` writes the answers and suits a computer with 16 GB of memory. If it is too slow, try
@@ -139,7 +133,19 @@ Useful options of `ask` and `eval`:
 - `--basic-search` only searches for the words of the question, to compare
 - `--show-search` (only `ask`) prints the related words and the passages found
 
-With the Claude API, set `SPOILERSAFE_EMBEDDINGS=ollama:bge-m3` to search by meaning too.
+### With your own API key
+
+If you have an API key of your own, you can use that model instead. Any provider that
+[LangChain supports](https://docs.langchain.com/oss/python/integrations/chat) should work: install its
+package, set its key, and name the model as `provider:model`. For example, with OpenAI:
+
+```bash
+pip install langchain-openai
+export OPENAI_API_KEY=your-key
+export SPOILERSAFE_MODEL=openai:model-name
+```
+
+To search by meaning too, do the Ollama steps above, then set `SPOILERSAFE_EMBEDDINGS=ollama:bge-m3`.
 
 ## Use your own books
 
