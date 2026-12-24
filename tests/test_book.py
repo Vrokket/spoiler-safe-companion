@@ -16,7 +16,7 @@ def test_all_chapters_are_loaded(book):
 
 def test_no_text_is_lost(book):
     source = BOOK.read_text(encoding="utf-8")
-    body = " ".join(line for line in source.splitlines() if not line.startswith("## "))
+    body = " ".join(line for line in source.splitlines() if not line.startswith("#"))
     assert " ".join(p.text for p in book.passages).split() == body.split()
 
 

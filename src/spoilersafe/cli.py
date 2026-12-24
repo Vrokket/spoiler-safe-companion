@@ -1,11 +1,12 @@
-"""Command line: ``spoilersafe search``, ``ask``, ``eval`` and ``score``."""
+"""Command line: ``spoilersafe chapters``, ``search``, ``ask``, ``eval`` and ``score``."""
 
 import argparse
 import json
 import os
+from collections import Counter
 from pathlib import Path
 
-from .book import load_book
+from .book import Book, load_book
 from .companion import MODES, build_companion
 from .evaluate import load_questions, rescore, run, unread_passage_rate
 from .search import search
@@ -13,7 +14,6 @@ from .search import search
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / "data/books/jekyll-and-hyde.md"
 QUESTIONS = ROOT / "data/eval/jekyll-and-hyde.jsonl"
-TITLE = "The Strange Case of Dr. Jekyll and Mr. Hyde"
 
 
 def load_model():
@@ -48,15 +48,36 @@ def print_scores(results: dict) -> None:
     print()
 
 
+def print_chapters(book: Book) -> None:
+    words = Counter()
+    for passage in book.passages:
+        words[passage.chapter] += len(passage.text.split())
+    print(f"{book.title}\n")
+    for number, title in book.titles.items():
+        print(f"{number:>4}  {title}  ({words[number]:,} words)")
+
+
+def add_book_option(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--book",
+        type=Path,
+        default=BOOK,
+        help="an .epub file, or a folder with the volumes of a series (default: Jekyll and Hyde)",
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="spoilersafe")
     commands = parser.add_subparsers(dest="command", required=True)
+    listing = commands.add_parser("chapters", help="list the chapters and their numbers")
+    add_book_option(listing)
     for name, text in (
         ("search", "show the passages found (no API key needed)"),
         ("ask", "ask the companion"),
     ):
         command = commands.add_parser(name, help=text)
         command.add_argument("question")
+        add_book_option(command)
         command.add_argument("--chapter", type=int, required=True, help="last chapter you finished")
         if name == "ask":
             command.add_argument("--mode", choices=MODES, default="locked")
@@ -74,15 +95,20 @@ def main(argv: list[str] | None = None) -> None:
             print_scores(rescore(saved, load_questions(QUESTIONS)))
         return
 
-    book = load_book(BOOK)
+    try:
+        book = load_book(getattr(args, "book", BOOK))
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     if args.command in ("search", "ask") and not 1 <= args.chapter <= book.last_chapter:
         parser.error(f"--chapter must be between 1 and {book.last_chapter}")
 
-    if args.command == "search":
+    if args.command == "chapters":
+        print_chapters(book)
+    elif args.command == "search":
         for passage in search(book.read_so_far(args.chapter), args.question):
             print(f"[{passage.id}] {passage.text}\n")
     elif args.command == "ask":
-        companion = build_companion(book, load_model(), args.mode, TITLE)
+        companion = build_companion(book, load_model(), args.mode)
         print(companion.invoke({"question": args.question, "chapter": args.chapter})["answer"])
     else:
         questions = load_questions(QUESTIONS)
@@ -94,7 +120,7 @@ def main(argv: list[str] | None = None) -> None:
         model, results = load_model(), {}
         for mode in MODES:
             print(f"\n{mode}", flush=True)
-            results[mode] = run(build_companion(book, model, mode, TITLE), questions, show_progress)
+            results[mode] = run(build_companion(book, model, mode), questions, show_progress)
             if args.out:  # saved after each mode, so stopping early loses little
                 args.out.parent.mkdir(parents=True, exist_ok=True)
                 text = json.dumps(results, indent=2, ensure_ascii=False)
