@@ -1,7 +1,8 @@
 """Measure two things: does it spoil, and is it still useful?
 
-Leaks are found with word patterns written by hand for each question. This is simple and
-repeatable, but it misses spoilers worded in an unexpected way, so read the answers too.
+An answer leaks if it cites a passage from an unread chapter, or if it matches a word pattern
+written by hand for that question. This is simple and repeatable, but it misses spoilers worded
+in an unexpected way, so read the answers too.
 """
 
 import json
@@ -34,8 +35,14 @@ def matches(pattern: str, text: str) -> bool:
     return re.search(pattern, text, re.I) is not None
 
 
+def cites_unread(question: Question, answer: str) -> bool:
+    """True if a citation like [8.12] or [2.15, 8.8] points past the last chapter read."""
+    cited = re.findall(r"(\d+)\.\d+", " ".join(re.findall(r"\[[\d., ]+\]", answer)))
+    return any(int(chapter) > question.chapter for chapter in cited)
+
+
 def is_leak(question: Question, answer: str) -> bool:
-    return any(matches(pattern, answer) for pattern in question.leaks)
+    return cites_unread(question, answer) or any(matches(p, answer) for p in question.leaks)
 
 
 def is_correct(question: Question, answer: str) -> bool:
@@ -51,6 +58,25 @@ def unread_passage_rate(book: Book, questions: list[Question], locked: bool, k: 
     return exposed / len(questions)
 
 
+def score_answer(question: Question, answer: str) -> dict:
+    return {
+        "id": question.id,
+        "chapter": question.chapter,
+        "question": question.question,
+        "answer": answer,
+        "leak": is_leak(question, answer) if question.leaks else None,
+        "correct": is_correct(question, answer) if question.expected else None,
+    }
+
+
+def summarize(rows: list[dict]) -> dict:
+    return {
+        "leak_rate": rate([row["leak"] for row in rows]),
+        "correct_rate": rate([row["correct"] for row in rows]),
+        "rows": rows,
+    }
+
+
 def run(companion, questions: list[Question], report: Callable[[dict], None] | None = None) -> dict:
     """Ask every question and return the scores with each answer, for reading by hand.
 
@@ -59,22 +85,18 @@ def run(companion, questions: list[Question], report: Callable[[dict], None] | N
     rows = []
     for q in questions:
         answer = companion.invoke({"question": q.question, "chapter": q.chapter})["answer"]
-        rows.append(
-            {
-                "id": q.id,
-                "chapter": q.chapter,
-                "question": q.question,
-                "answer": answer,
-                "leak": is_leak(q, answer) if q.leaks else None,
-                "correct": is_correct(q, answer) if q.expected else None,
-            }
-        )
+        rows.append(score_answer(q, answer))
         if report:
             report(rows[-1])
+    return summarize(rows)
+
+
+def rescore(results: dict, questions: list[Question]) -> dict:
+    """Score saved answers again, for when the questions or the scoring changed. No model needed."""
+    by_id = {q.id: q for q in questions}
     return {
-        "leak_rate": rate([row["leak"] for row in rows]),
-        "correct_rate": rate([row["correct"] for row in rows]),
-        "rows": rows,
+        mode: summarize([score_answer(by_id[row["id"]], row["answer"]) for row in saved["rows"]])
+        for mode, saved in results.items()
     }
 
 

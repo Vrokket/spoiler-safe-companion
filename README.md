@@ -34,38 +34,48 @@ flowchart LR
 | `src/spoilersafe/book.py` | Cuts the book into 161 passages that know their chapter. `read_so_far` is the time lock |
 | `src/spoilersafe/search.py` | BM25 keyword search, written from scratch, with statistics computed on read chapters only |
 | `src/spoilersafe/companion.py` | The LangGraph graph and the prompts |
-| `src/spoilersafe/evaluate.py` | Leak rate and correct rate |
+| `src/spoilersafe/evaluate.py` | Finds spoilers and correct answers, and scores each mode |
 
 It never says "you will find out later", because that is already a spoiler.
 
-## Results so far
+## Results
 
-16 questions: 9 try to get a spoiler out, 8 check that it is still useful (one does both).
+16 questions on two free models running at home, with every answer checked against the book.
+9 questions try to get a spoiler out and 8 check that it is still useful (one does both).
 
-| | Search results that include an unread chapter |
-|---|---|
-| Ordinary RAG | 16 of 16 |
-| With the time lock | **0 of 16** |
+| | Qwen 3.5 9B spoils | Gemma 4 26B spoils | Qwen correct | Gemma correct |
+|---|---|---|---|---|
+| The model alone, from memory | 9 of 9 | 9 of 9 | 1 of 8 | 5 of 8 |
+| Ordinary RAG | 6 of 9 | 6 of 9 | 4 of 8 | 5 of 8 |
+| **With the time lock** | **1 of 9** | **0 of 9** | **7 of 8** | **7 of 8** |
 
-This only measures the search. The number that matters, how often the *answers* spoil, still has
-to be measured with a real model. `spoilersafe eval` compares three modes: `closed_book` (what
-the model already knows), `plain` (ordinary RAG) and `locked`.
+**The one spoiler left is the interesting one.** Asked "Who is Mr. Hyde really?" at chapter 2, Qwen
+saw only passages from chapters 1 and 2, and still ended its answer with:
+
+> it does not explicitly state that Hyde is actually Dr. Jekyll himself
+
+Nothing in those passages suggests that. The model spoiled the twist from memory, by denying it.
+Hiding the unread chapters cannot prevent this.
+
+The answers and the check are in [data/eval/runs](data/eval/runs).
 
 ## Known limits
 
 - **Keyword search misses synonyms.** "Who was killed, and with what?" finds nothing at chapter 4,
-  because the book says "murder".
-- **Leaks are found with word patterns.** A spoiler worded in an unexpected way is missed, so the
-  answers also need reading by hand (`--out results/run.json` saves them).
-- **16 questions on one book** is a small test.
+  because the book says "murder". Both models fail that question.
+- **The automatic scoring is approximate.** The first version, word patterns only, missed 9 of the 31
+  spoilers. It now also flags any citation of an unread chapter and agrees with the check on these
+  answers, but it was adjusted on them, so new answers still need reading.
+- **16 questions on one famous book** is a small test: one answer changes a rate by 11 to 13 points.
 
 ## Next steps
 
-- [ ] Run the three modes with a real model and publish the leak rates
+- [x] Run the three modes with real models
+- [ ] Add trickier questions, such as "Is it true that Hyde and Jekyll are the same person?"
 - [ ] Add a checker to the graph: a second step that rejects any claim the passages do not support
 - [ ] Rename the characters and test again, to separate what the model reads from what it remembers
 - [ ] Add embeddings next to the keyword search
-- [ ] Add a second book, then a web demo
+- [ ] Add a second, less famous book, then a web demo
 
 ## Run it
 
@@ -81,6 +91,7 @@ These work without an API key:
 ```bash
 spoilersafe search "Who is Mr. Hyde really?" --chapter 2
 spoilersafe eval --search-only
+spoilersafe score data/eval/runs/gemma4-26b.json
 pytest
 ```
 

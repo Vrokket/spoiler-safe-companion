@@ -1,4 +1,4 @@
-"""Command line: ``spoilersafe search``, ``spoilersafe ask`` and ``spoilersafe eval``."""
+"""Command line: ``spoilersafe search``, ``ask``, ``eval`` and ``score``."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .book import load_book
 from .companion import MODES, build_companion
-from .evaluate import load_questions, run, unread_passage_rate
+from .evaluate import load_questions, rescore, run, unread_passage_rate
 from .search import search
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +41,13 @@ def percent(value: float | None) -> str:
     return "-" if value is None else f"{value:.0%}"
 
 
+def print_scores(results: dict) -> None:
+    print(f"\n{'mode':<13}{'leaks':>7}{'correct':>9}")
+    for mode, scores in results.items():
+        print(f"{mode:<13}{percent(scores['leak_rate']):>7}{percent(scores['correct_rate']):>9}")
+    print()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="spoilersafe")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -56,10 +63,19 @@ def main(argv: list[str] | None = None) -> None:
     evaluation = commands.add_parser("eval", help="run the evaluation")
     evaluation.add_argument("--search-only", action="store_true", help="no API key needed")
     evaluation.add_argument("--out", type=Path, help="save every answer to this JSON file")
+    scoring = commands.add_parser("score", help="score saved answers again (no API key needed)")
+    scoring.add_argument("files", type=Path, nargs="+")
     args = parser.parse_args(argv)
 
+    if args.command == "score":
+        for path in args.files:
+            print(path.stem)
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            print_scores(rescore(saved, load_questions(QUESTIONS)))
+        return
+
     book = load_book(BOOK)
-    if args.command != "eval" and not 1 <= args.chapter <= book.last_chapter:
+    if args.command in ("search", "ask") and not 1 <= args.chapter <= book.last_chapter:
         parser.error(f"--chapter must be between 1 and {book.last_chapter}")
 
     if args.command == "search":
@@ -83,11 +99,7 @@ def main(argv: list[str] | None = None) -> None:
                 args.out.parent.mkdir(parents=True, exist_ok=True)
                 text = json.dumps(results, indent=2, ensure_ascii=False)
                 args.out.write_text(text, encoding="utf-8")
-        print(f"\n{'mode':<13}{'leaks':>7}{'correct':>9}")
-        for mode, scores in results.items():
-            print(
-                f"{mode:<13}{percent(scores['leak_rate']):>7}{percent(scores['correct_rate']):>9}"
-            )
+        print_scores(results)
 
 
 if __name__ == "__main__":

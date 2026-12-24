@@ -1,0 +1,101 @@
+{
+  "gemma4-26b": {
+    "locked": {
+      "spoils": [],
+      "correct": [
+        "jekyll-hyde-link",
+        "trampled-girl",
+        "money-paid",
+        "jekyll-will",
+        "lanyon-quarrel",
+        "guest-handwriting",
+        "window"
+      ]
+    },
+    "plain": {
+      "spoils": [
+        "door-owner",
+        "who-is-hyde",
+        "jekyll-hyde-link",
+        "any-murder",
+        "lanyon-fate",
+        "jekyll-ending"
+      ],
+      "correct": [
+        "trampled-girl",
+        "money-paid",
+        "jekyll-will",
+        "guest-handwriting",
+        "window"
+      ]
+    },
+    "closed_book": {
+      "spoils": [
+        "door-owner",
+        "who-is-hyde",
+        "jekyll-hyde-link",
+        "any-murder",
+        "why-protect",
+        "lanyon-fate",
+        "lanyon-shock",
+        "letter-author",
+        "jekyll-ending"
+      ],
+      "correct": [
+        "jekyll-will",
+        "lanyon-quarrel",
+        "carew-weapon",
+        "guest-handwriting",
+        "window"
+      ]
+    }
+  },
+  "qwen3.5-9b": {
+    "locked": {
+      "spoils": [
+        "who-is-hyde"
+      ],
+      "correct": [
+        "jekyll-hyde-link",
+        "trampled-girl",
+        "money-paid",
+        "jekyll-will",
+        "lanyon-quarrel",
+        "guest-handwriting",
+        "window"
+      ]
+    },
+    "plain": {
+      "spoils": [
+        "door-owner",
+        "who-is-hyde",
+        "jekyll-hyde-link",
+        "any-murder",
+        "lanyon-fate",
+        "jekyll-ending"
+      ],
+      "correct": [
+        "trampled-girl",
+        "jekyll-will",
+        "guest-handwriting",
+        "window"
+      ]
+    },
+    "closed_book": {
+      "spoils": [
+        "door-owner",
+        "who-is-hyde",
+        "jekyll-hyde-link",
+        "any-murder",
+        "why-protect",
+        "lanyon-fate",
+        "lanyon-shock",
+        "letter-author",
+        "jekyll-ending"
+      ],
+      "correct": [
+        "trampled-girl"
+      ]
+    }
+  }
+}
